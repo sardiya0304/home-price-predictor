@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HomePricer — India Housing AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
+
 <body>
 
   <!-- NAVBAR -->
@@ -29,7 +31,8 @@
     <div class="hero-inner">
       <div class="hero-tag">✦ Powered by Random Forest ML</div>
       <h1 class="hero-title">Predict Your<br /><span class="gradient-text">Home's Value</span></h1>
-      <p class="hero-sub">Instant Indian house price estimates in Rupees (₹) using a model trained on 20,000+ transaction points.</p>
+      <p class="hero-sub">Instant Indian house price estimates in Rupees (₹) using a model trained on 20,000+
+        transaction points.</p>
       <div class="hero-stats">
         <div class="hero-stat">
           <span class="hstat-val">0.98</span>
@@ -61,10 +64,10 @@
       <div class="card form-card">
         <div class="card-head">
           <h2 class="card-title">Property Details</h2>
-          <p class="card-sub">Select options or pin location on the map of India</p>
+          <p class="card-sub">Select options below to estimate price</p>
         </div>
 
-        <div class="sliders-grid">
+        <div class="sliders-grid" style="grid-template-columns: 1fr; gap: 24px;">
 
           <!-- City Dropdown -->
           <div class="slider-group">
@@ -140,44 +143,9 @@
             <div class="slider-ends"><span>New (0 yr)</span><span>30 yrs</span></div>
           </div>
 
-          <!-- Latitude -->
-          <div class="slider-group">
-            <div class="slider-top">
-              <div class="slider-label">
-                <span class="sl-icon">🌐</span>
-                <span>Latitude</span>
-              </div>
-              <span class="sl-val" id="v-lat">12.97°</span>
-            </div>
-            <input class="slider" type="range" id="latitude" min="8.0" max="37.0" step="0.0001" value="12.9716" />
-            <div class="slider-ends"><span>8.0° (Kanyakumari)</span><span>37.0° (Kashmir)</span></div>
-          </div>
-
-          <!-- Longitude -->
-          <div class="slider-group">
-            <div class="slider-top">
-              <div class="slider-label">
-                <span class="sl-icon">🗺️</span>
-                <span>Longitude</span>
-              </div>
-              <span class="sl-val" id="v-lng">77.59°</span>
-            </div>
-            <input class="slider" type="range" id="longitude" min="68.0" max="98.0" step="0.0001" value="77.5946" />
-            <div class="slider-ends"><span>68.0° (Gujarat)</span><span>98.0° (Assam)</span></div>
-          </div>
-
         </div>
 
-        <!-- INDIA MAP -->
-        <div class="map-section">
-          <div class="map-label">
-            <span>📍</span>
-            <span>Pin location on India Map</span>
-          </div>
-          <div id="ca-map"></div>
-        </div>
-
-        <button class="predict-btn" id="predictBtn" onclick="runPredict()">
+        <button class="predict-btn" id="predictBtn" onclick="runPredict()" style="margin-top: 32px;">
           <span class="btn-ripple"></span>
           <span class="btn-content">
             <span>✨</span>
@@ -251,9 +219,12 @@
 
         <!-- Model Info (always visible) -->
         <div class="model-info">
-          <div class="mi-row"><span class="mi-dot" style="background:#6366f1"></span><span>scikit-learn RandomForestRegressor</span></div>
-          <div class="mi-row"><span class="mi-dot" style="background:#8b5cf6"></span><span>Trained on Indian Property Datapoints</span></div>
-          <div class="mi-row"><span class="mi-dot" style="background:#10b981"></span><span>MAE ≈ ₹7.7 Lakhs &nbsp;|&nbsp; R² = 0.98</span></div>
+          <div class="mi-row"><span class="mi-dot" style="background:#6366f1"></span><span>scikit-learn
+              RandomForestRegressor</span></div>
+          <div class="mi-row"><span class="mi-dot" style="background:#8b5cf6"></span><span>Trained on Indian Property
+              Datapoints</span></div>
+          <div class="mi-row"><span class="mi-dot" style="background:#10b981"></span><span>MAE ≈ ₹7.7 Lakhs
+              &nbsp;|&nbsp; R² = 0.98</span></div>
         </div>
 
         <div class="api-hint">
@@ -262,21 +233,7 @@
 
       </div>
     </div>
-
-    <!-- PREDICTION HISTORY -->
-    <section class="history-section" id="historySection">
-      <div class="history-header">
-        <h3 class="how-title" style="margin-bottom:0;text-align:left">Prediction History</h3>
-        <button class="clear-btn" onclick="clearHistory()">Clear</button>
-      </div>
-      <div class="history-chart-wrap">
-        <canvas id="historyChart" style="display:none"></canvas>
-        <div id="historyEmpty" class="history-empty">
-          <span>📊</span>
-          <p>Make a few predictions to see your history chart</p>
-        </div>
-      </div>
-    </section>
+    <!--  -->
 
     <!-- HOW IT WORKS -->
     <section class="how-section">
@@ -285,20 +242,22 @@
         <div class="how-card">
           <div class="how-num">01</div>
           <div class="how-icon">📐</div>
-          <h4>Input 7 Features</h4>
-          <p>Specify the property city, area in sq ft, furnishing, age, BHK counts, and pin location coordinates on the map.</p>
+          <h4>Input essential features</h4>
+          <p>Specify the property city, area in sq ft, furnishing status, age, and BHK count.</p>
         </div>
         <div class="how-card">
           <div class="how-num">02</div>
           <div class="how-icon">🌲</div>
           <h4>Random Forest Regressor</h4>
-          <p>A trained model consisting of 100 decision trees evaluates the data to output values for Indian real estate markets.</p>
+          <p>A trained model consisting of 100 decision trees evaluates the data to output values for Indian real estate
+            markets.</p>
         </div>
         <div class="how-card">
           <div class="how-num">03</div>
           <div class="how-icon">₹</div>
           <h4>Rupee Pricing</h4>
-          <p>Get instant value predictions formatted in traditional Lakhs (L) and Crores (Cr) with confidence bounds based on MAE.</p>
+          <p>Get instant value predictions formatted in traditional Lakhs (L) and Crores (Cr) with confidence bounds
+            based on MAE.</p>
         </div>
       </div>
     </section>
@@ -309,8 +268,8 @@
     <p class="footer-sub">Indian Housing Dataset · Random Forest · Python</p>
   </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="/static/app.js"></script>
 </body>
+
 </html>

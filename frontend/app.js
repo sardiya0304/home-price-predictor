@@ -1,12 +1,10 @@
 /* ─── Global State & Configuration ────────────────────────── */
-let map = null;
-let marker = null;
 let historyChartInstance = null;
 const MAE_LAKHS = 7.70; // Mean Absolute Error in Lakhs
 const MAE_INR = MAE_LAKHS * 100000;
 const HISTORY_KEY = 'home_price_predictor_india_history';
 
-// Indian City Center coordinates for centering the map dynamically
+// Indian City Center coordinates for background predictions
 const cityCoordinates = {
   'Mumbai': [19.0760, 72.8777],
   'Delhi NCR': [28.7041, 77.1025],
@@ -33,11 +31,9 @@ function formatIndianRupee(valueInINR) {
 
 /* ─── Slider configuration ────────────────────────────────── */
 const sliderMap = [
-  { id: 'area_sqft', valId: 'v-area', fmt: v => `${parseInt(v).toLocaleString()} sqft` },
-  { id: 'bhk', valId: 'v-bhk', fmt: v => `${v} BHK` },
-  { id: 'age_years', valId: 'v-age', fmt: v => v === '0' ? 'New' : `${v} yrs` },
-  { id: 'latitude', valId: 'v-lat', fmt: v => `${parseFloat(v).toFixed(2)}°` },
-  { id: 'longitude', valId: 'v-lng', fmt: v => `${parseFloat(v).toFixed(2)}°` },
+  { id: 'area_sqft',      valId: 'v-area',   fmt: v => `${parseInt(v).toLocaleString()} sqft` },
+  { id: 'bhk',            valId: 'v-bhk',    fmt: v => `${v} BHK` },
+  { id: 'age_years',      valId: 'v-age',    fmt: v => v === '0' ? 'New' : `${v} yrs` },
 ];
 
 /* Update slider fill track color dynamically */
@@ -60,17 +56,6 @@ sliderMap.forEach(({ id, valId, fmt }) => {
   slider.addEventListener('input', () => {
     display.textContent = fmt(slider.value);
     updateSliderFill(slider);
-
-    // Bidirectional sync: slider input moves the map marker and pans map
-    if (id === 'latitude' || id === 'longitude') {
-      const lat = parseFloat(document.getElementById('latitude').value);
-      const lng = parseFloat(document.getElementById('longitude').value);
-      if (marker && map) {
-        marker.setLatLng([lat, lng]);
-        map.panTo([lat, lng]);
-      }
-    }
-
     debouncedPredict();
   });
 });
@@ -81,96 +66,9 @@ sliderMap.forEach(({ id, valId, fmt }) => {
   if (!selectEl) return;
 
   selectEl.addEventListener('change', () => {
-    // Dropdown change pan/zoom map to selected Indian city center
-    if (id === 'city') {
-      const city = selectEl.value;
-      const coords = cityCoordinates[city];
-      if (coords && map && marker) {
-        marker.setLatLng(coords);
-        map.setView(coords, 11);
-
-        const latSlider = document.getElementById('latitude');
-        const lngSlider = document.getElementById('longitude');
-        latSlider.value = coords[0].toFixed(4);
-        lngSlider.value = coords[1].toFixed(4);
-
-        document.getElementById('v-lat').textContent = `${coords[0].toFixed(2)}°`;
-        document.getElementById('v-lng').textContent = `${coords[1].toFixed(2)}°`;
-
-        updateSliderFill(latSlider);
-        updateSliderFill(lngSlider);
-      }
-    }
     debouncedPredict();
   });
 });
-
-/* ─── Leaflet Map Integration ────────────────────────────── */
-function initMap() {
-  const defaultLat = parseFloat(document.getElementById('latitude').value) || 12.9716;
-  const defaultLng = parseFloat(document.getElementById('longitude').value) || 77.5946;
-
-  // Initialize map centered on India (Bangalore default)
-  map = L.map('ca-map').setView([defaultLat, defaultLng], 11);
-
-  // Add CartoDB Positron (clean modern theme) tiles
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
-    maxZoom: 20
-  }).addTo(map);
-
-  // Add draggable marker
-  marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-
-  // Update sliders on marker drag
-  marker.on('drag', () => {
-    const latLng = marker.getLatLng();
-    const latSlider = document.getElementById('latitude');
-    const lngSlider = document.getElementById('longitude');
-
-    latSlider.value = latLng.lat.toFixed(4);
-    lngSlider.value = latLng.lng.toFixed(4);
-
-    document.getElementById('v-lat').textContent = `${latLng.lat.toFixed(2)}°`;
-    document.getElementById('v-lng').textContent = `${latLng.lng.toFixed(2)}°`;
-
-    updateSliderFill(latSlider);
-    updateSliderFill(lngSlider);
-  });
-
-  // Fetch prediction once drag action finishes
-  marker.on('dragend', () => {
-    debouncedPredict();
-  });
-
-  // Click map to select location
-  map.on('click', (e) => {
-    const latSlider = document.getElementById('latitude');
-    const lngSlider = document.getElementById('longitude');
-
-    const minLat = parseFloat(latSlider.min);
-    const maxLat = parseFloat(latSlider.max);
-    const minLng = parseFloat(lngSlider.min);
-    const maxLng = parseFloat(lngSlider.max);
-
-    // Limit click coordinates to valid India bounding box ranges
-    if (e.latlng.lat >= minLat && e.latlng.lat <= maxLat && e.latlng.lng >= minLng && e.latlng.lng <= maxLng) {
-      marker.setLatLng(e.latlng);
-
-      latSlider.value = e.latlng.lat.toFixed(4);
-      lngSlider.value = e.latlng.lng.toFixed(4);
-
-      document.getElementById('v-lat').textContent = `${e.latlng.lat.toFixed(2)}°`;
-      document.getElementById('v-lng').textContent = `${e.latlng.lng.toFixed(2)}°`;
-
-      updateSliderFill(latSlider);
-      updateSliderFill(lngSlider);
-
-      debouncedPredict();
-    }
-  });
-}
 
 /* ─── Debounce Helper ────────────────────────────────────── */
 let debounceTimer = null;
@@ -215,14 +113,21 @@ async function runPredict() {
   const btn = document.getElementById('predictBtn');
   if (!btn) return;
 
+  const city = document.getElementById('city').value;
+  
+  // Look up default coordinates for selected city to satisfy ML model inputs
+  const coords = cityCoordinates[city] || [12.9716, 77.5946];
+  const lat = coords[0];
+  const lng = coords[1];
+
   const payload = {
-    city: document.getElementById('city').value,
-    furnishing: document.getElementById('furnishing').value,
-    area_sqft: parseFloat(document.getElementById('area_sqft').value),
-    bhk: parseInt(document.getElementById('bhk').value),
-    age_years: parseFloat(document.getElementById('age_years').value),
-    latitude: parseFloat(document.getElementById('latitude').value),
-    longitude: parseFloat(document.getElementById('longitude').value),
+    city:          city,
+    furnishing:    document.getElementById('furnishing').value,
+    area_sqft:     parseFloat(document.getElementById('area_sqft').value),
+    bhk:           parseInt(document.getElementById('bhk').value),
+    age_years:     parseFloat(document.getElementById('age_years').value),
+    latitude:      lat,
+    longitude:     lng,
   };
 
   btn.classList.add('loading');
@@ -260,8 +165,8 @@ function renderResult(data) {
   showState('stateResult');
 
   const price = data.predicted_price_inr;
-  const low = Math.max(100000, price - MAE_INR);
-  const high = price + MAE_INR;
+  const low   = Math.max(100000, price - MAE_INR);
+  const high  = price + MAE_INR;
 
   // 1. Animate Price Counter
   animatePrice(price);
@@ -276,7 +181,7 @@ function renderResult(data) {
   }
 
   // 3. Set Low/High Estimates
-  document.getElementById('priceLow').textContent = formatIndianRupee(low);
+  document.getElementById('priceLow').textContent  = formatIndianRupee(low);
   document.getElementById('priceHigh').textContent = formatIndianRupee(high);
 
   // 4. Update Range Bar Track & Dot (Scaled up to ₹3 Crores)
@@ -315,9 +220,7 @@ function renderFeatureProfile() {
     { type: 'select', id: 'furnishing', name: 'Furnishing', icon: '🛋️' },
     { type: 'slider', id: 'area_sqft', name: 'Area', icon: '📐', fmt: v => `${parseInt(v).toLocaleString()} sqft` },
     { type: 'slider', id: 'bhk', name: 'BHK Count', icon: '🛏️', fmt: v => `${v} BHK` },
-    { type: 'slider', id: 'age_years', name: 'Property Age', icon: '🏚️', fmt: v => v === '0' ? 'New' : `${v} yrs` },
-    { type: 'slider', id: 'latitude', name: 'Latitude', icon: '🌐', fmt: v => `${parseFloat(v).toFixed(2)}°` },
-    { type: 'slider', id: 'longitude', name: 'Longitude', icon: '🗺️', fmt: v => `${parseFloat(v).toFixed(2)}°` }
+    { type: 'slider', id: 'age_years', name: 'Property Age', icon: '🏚️', fmt: v => v === '0' ? 'New' : `${v} yrs` }
   ];
 
   const container = document.getElementById('fpBars');
@@ -376,7 +279,7 @@ function savePrediction(price) {
   const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   history.push({ time: timeLabel, price: Math.round(price) });
-
+  
   // Cap at last 12 predictions
   if (history.length > 12) {
     history.shift();
@@ -488,6 +391,5 @@ function renderHistoryChart() {
 
 /* ─── Initialization ─────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
-  initMap();
   renderHistoryChart();
 });
