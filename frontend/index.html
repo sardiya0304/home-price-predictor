@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomePricer — India Housing AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <div class="logo-icon">🏠</div>
+        <span class="logo-text">HomePricer India</span>
+      </div>
+      <div class="nav-pill">Indian Housing AI</div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+    <div class="hero-inner">
+      <div class="hero-tag">✦ Powered by Random Forest ML</div>
+      <h1 class="hero-title">Predict Your<br /><span class="gradient-text">Home's Value</span></h1>
+      <p class="hero-sub">Instant Indian house price estimates in Rupees (₹) using a model trained on 20,000+ transaction points.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hstat-val">0.98</span>
+          <span class="hstat-lbl">R² Score</span>
+        </div>
+        <div class="hstat-sep"></div>
+        <div class="hero-stat">
+          <span class="hstat-val">₹7.7L</span>
+          <span class="hstat-lbl">Mean Error (MAE)</span>
+        </div>
+        <div class="hstat-sep"></div>
+        <div class="hero-stat">
+          <span class="hstat-val">100</span>
+          <span class="hstat-lbl">Decision Trees</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="container">
+
+      <!-- LEFT: FORM -->
+      <div class="card form-card">
+        <div class="card-head">
+          <h2 class="card-title">Property Details</h2>
+          <p class="card-sub">Select options or pin location on the map of India</p>
+        </div>
+
+        <div class="sliders-grid">
+
+          <!-- City Dropdown -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🏙️</span>
+                <span>Select City</span>
+              </div>
+            </div>
+            <select id="city" class="form-select">
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+              <option value="Bangalore" selected>Bangalore</option>
+              <option value="Pune">Pune</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Ahmedabad">Ahmedabad</option>
+            </select>
+          </div>
+
+          <!-- Furnishing Status -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🛋️</span>
+                <span>Furnishing Status</span>
+              </div>
+            </div>
+            <select id="furnishing" class="form-select">
+              <option value="Unfurnished">Unfurnished</option>
+              <option value="Semi-Furnished" selected>Semi-Furnished</option>
+              <option value="Fully Furnished">Fully Furnished</option>
+            </select>
+          </div>
+
+          <!-- Area in Sq. Ft. -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">📐</span>
+                <span>Area (Sq. Ft.)</span>
+              </div>
+              <span class="sl-val" id="v-area">1,200 sqft</span>
+            </div>
+            <input class="slider" type="range" id="area_sqft" min="300" max="5000" step="50" value="1200" />
+            <div class="slider-ends"><span>300 sqft</span><span>5,000 sqft</span></div>
+          </div>
+
+          <!-- BHK -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🛏️</span>
+                <span>BHK (Bedrooms)</span>
+              </div>
+              <span class="sl-val" id="v-bhk">2 BHK</span>
+            </div>
+            <input class="slider" type="range" id="bhk" min="1" max="5" step="1" value="2" />
+            <div class="slider-ends"><span>1 BHK</span><span>5 BHK</span></div>
+          </div>
+
+          <!-- Property Age -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🏚️</span>
+                <span>Property Age</span>
+              </div>
+              <span class="sl-val" id="v-age">5 yrs</span>
+            </div>
+            <input class="slider" type="range" id="age_years" min="0" max="30" step="1" value="5" />
+            <div class="slider-ends"><span>New (0 yr)</span><span>30 yrs</span></div>
+          </div>
+
+          <!-- Latitude -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🌐</span>
+                <span>Latitude</span>
+              </div>
+              <span class="sl-val" id="v-lat">12.97°</span>
+            </div>
+            <input class="slider" type="range" id="latitude" min="8.0" max="37.0" step="0.0001" value="12.9716" />
+            <div class="slider-ends"><span>8.0° (Kanyakumari)</span><span>37.0° (Kashmir)</span></div>
+          </div>
+
+          <!-- Longitude -->
+          <div class="slider-group">
+            <div class="slider-top">
+              <div class="slider-label">
+                <span class="sl-icon">🗺️</span>
+                <span>Longitude</span>
+              </div>
+              <span class="sl-val" id="v-lng">77.59°</span>
+            </div>
+            <input class="slider" type="range" id="longitude" min="68.0" max="98.0" step="0.0001" value="77.5946" />
+            <div class="slider-ends"><span>68.0° (Gujarat)</span><span>98.0° (Assam)</span></div>
+          </div>
+
+        </div>
+
+        <!-- INDIA MAP -->
+        <div class="map-section">
+          <div class="map-label">
+            <span>📍</span>
+            <span>Pin location on India Map</span>
+          </div>
+          <div id="ca-map"></div>
+        </div>
+
+        <button class="predict-btn" id="predictBtn" onclick="runPredict()">
+          <span class="btn-ripple"></span>
+          <span class="btn-content">
+            <span>✨</span>
+            <span>Predict Price</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- RIGHT: RESULT -->
+      <div class="card result-card">
+
+        <div class="result-top">
+          <h2 class="card-title">Estimated Value</h2>
+          <span class="model-tag">🌲 Random Forest</span>
+        </div>
+
+        <!-- Idle State -->
+        <div id="stateIdle" class="state-block state-idle">
+          <div class="idle-house">🏡</div>
+          <p class="idle-text">Adjust sliders or click<br /><strong>Predict Price</strong> to get started</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="stateLoading" class="state-block" style="display:none">
+          <div class="loader">
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+          </div>
+          <p class="loading-text">Analyzing property details…</p>
+        </div>
+
+        <!-- Result State -->
+        <div id="stateResult" class="state-block result-content" style="display:none">
+          <div id="tierBadge" class="tier-badge">Mid-Range</div>
+          <div class="price-badge">Predicted Price</div>
+          <div class="price-amount" id="priceDisplay">₹0</div>
+          <div class="price-100k" id="price100k">0.00 Lakhs</div>
+
+          <div class="price-range-bar">
+            <div class="prb-row">
+              <span class="prb-label">Low Estimate</span>
+              <span class="prb-val" id="priceLow">--</span>
+            </div>
+            <div class="prb-track">
+              <div class="prb-fill" id="prbFill"></div>
+              <div class="prb-dot" id="prbDot"></div>
+            </div>
+            <div class="prb-row prb-row-bottom">
+              <span class="prb-label">High Estimate</span>
+              <span class="prb-val" id="priceHigh">--</span>
+            </div>
+            <div class="prb-scale">
+              <span>₹0</span><span>₹50 Lakhs</span><span>₹1 Crore</span><span>₹2 Crores</span><span>₹3 Crores+</span>
+            </div>
+          </div>
+
+          <!-- Feature Input Profile -->
+          <div class="feature-profile">
+            <div class="fp-title">Input Profile</div>
+            <div class="fp-bars" id="fpBars"></div>
+          </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="stateError" class="state-block" style="display:none">
+          <div class="err-icon">⚠️</div>
+          <p class="err-text" id="errMsg">Something went wrong.</p>
+          <button class="retry-btn" onclick="runPredict()">Retry</button>
+        </div>
+
+        <!-- Model Info (always visible) -->
+        <div class="model-info">
+          <div class="mi-row"><span class="mi-dot" style="background:#6366f1"></span><span>scikit-learn RandomForestRegressor</span></div>
+          <div class="mi-row"><span class="mi-dot" style="background:#8b5cf6"></span><span>Trained on Indian Property Datapoints</span></div>
+          <div class="mi-row"><span class="mi-dot" style="background:#10b981"></span><span>MAE ≈ ₹7.7 Lakhs &nbsp;|&nbsp; R² = 0.98</span></div>
+        </div>
+
+        <div class="api-hint">
+          Docs at <a href="/docs" target="_blank">/docs</a> · <a href="/redoc" target="_blank">/redoc</a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PREDICTION HISTORY -->
+    <section class="history-section" id="historySection">
+      <div class="history-header">
+        <h3 class="how-title" style="margin-bottom:0;text-align:left">Prediction History</h3>
+        <button class="clear-btn" onclick="clearHistory()">Clear</button>
+      </div>
+      <div class="history-chart-wrap">
+        <canvas id="historyChart" style="display:none"></canvas>
+        <div id="historyEmpty" class="history-empty">
+          <span>📊</span>
+          <p>Make a few predictions to see your history chart</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section">
+      <h3 class="how-title">How It Works</h3>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">01</div>
+          <div class="how-icon">📐</div>
+          <h4>Input 7 Features</h4>
+          <p>Specify the property city, area in sq ft, furnishing, age, BHK counts, and pin location coordinates on the map.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02</div>
+          <div class="how-icon">🌲</div>
+          <h4>Random Forest Regressor</h4>
+          <p>A trained model consisting of 100 decision trees evaluates the data to output values for Indian real estate markets.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03</div>
+          <div class="how-icon">₹</div>
+          <h4>Rupee Pricing</h4>
+          <p>Get instant value predictions formatted in traditional Lakhs (L) and Crores (Cr) with confidence bounds based on MAE.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with <strong>FastAPI</strong> + <strong>scikit-learn</strong> + <strong>Docker</strong></p>
+    <p class="footer-sub">Indian Housing Dataset · Random Forest · Python</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

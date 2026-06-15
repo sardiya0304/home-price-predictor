@@ -1,33 +1,32 @@
 from pydantic import BaseModel, Field
 
 
-class HouseFeatures(BaseModel):
-    med_income: float = Field(..., gt=0, description="Median income in block group ($10k units)")
-    house_age: float = Field(..., ge=0, description="Median house age in years")
-    avg_rooms: float = Field(..., gt=0, description="Average number of rooms per household")
-    avg_bedrooms: float = Field(..., gt=0, description="Average number of bedrooms per household")
-    population: float = Field(..., gt=0, description="Block group population")
-    avg_occupancy: float = Field(..., gt=0, description="Average number of household members")
-    latitude: float = Field(..., ge=32.0, le=42.0, description="Block group latitude")
-    longitude: float = Field(..., ge=-125.0, le=-114.0, description="Block group longitude")
+class IndianHouseFeatures(BaseModel):
+    city: str = Field(..., description="City in India (e.g. Mumbai, Delhi NCR, Bangalore, Pune, Hyderabad, Chennai, Kolkata, Ahmedabad)")
+    bhk: int = Field(..., ge=1, le=5, description="Number of bedrooms (BHK)")
+    area_sqft: float = Field(..., ge=300, le=5000, description="Property area in square feet")
+    age_years: float = Field(..., ge=0, le=30, description="Property age in years")
+    furnishing: str = Field(..., description="Furnishing status (Unfurnished, Semi-Furnished, Fully Furnished)")
+    latitude: float = Field(..., ge=8.0, le=37.0, description="Property latitude")
+    longitude: float = Field(..., ge=68.0, le=98.0, description="Property longitude")
 
     model_config = {
         "json_schema_extra": {
             "example": {
-                "med_income": 8.3252,
-                "house_age": 41.0,
-                "avg_rooms": 6.984,
-                "avg_bedrooms": 1.024,
-                "population": 322.0,
-                "avg_occupancy": 2.556,
-                "latitude": 37.88,
-                "longitude": -122.23,
+                "city": "Bangalore",
+                "bhk": 2,
+                "area_sqft": 1200.0,
+                "age_years": 5.0,
+                "furnishing": "Semi-Furnished",
+                "latitude": 12.9716,
+                "longitude": 77.5946
             }
         }
     }
 
 
 class PredictionResponse(BaseModel):
-    predicted_price_usd: float = Field(..., description="Predicted median house value in USD")
-    predicted_price_100k: float = Field(..., description="Predicted median house value in $100k units")
-    model: str = "RandomForest (California Housing)"
+    predicted_price_inr: float = Field(..., description="Predicted median house value in Indian Rupees (INR)")
+    predicted_price_lakhs: float = Field(..., description="Predicted median house value in Lakhs (₹100,000)")
+    predicted_price_crores: float = Field(..., description="Predicted median house value in Crores (₹10,000,000)")
+    model: str = "RandomForest (Indian Housing)"
